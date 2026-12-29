@@ -9,6 +9,31 @@ function InvokeHelperTest_InvokeCommandAlias_Get{
     Assert-AreEqual -Expected 'echo "this is a sample command2"' -Presented $result["commandAlias2"].Command
 }
 
+function InvokeHelperTest_InvokeCommandAlias_CallCount{
+
+    Reset-InvokeCommandAlias
+    Set-InvokeCommandAlias -Alias "first" -Command 'Write-Output 1' -Tag Mock1
+    Set-InvokeCommandAlias -Alias "second" -Command 'Write-Output 2' -Tag Mock2
+
+    Invoke-MyCommand -Command "first" -WhatIf
+    $null = Invoke-MyCommand -Command "first"
+    $null = Invoke-MyCommand -Command "first"
+
+    $result = Get-InvokeCommandAliasList
+    Assert-AreEqual -Expected 2 -Presented $result["first"].CallCount
+    Assert-AreEqual -Expected 0 -Presented $result["second"].CallCount
+
+    $null = Invoke-MyCommandAsync -Commands @("second", "second")
+    $null = Start-MyJob -Command "second" | Receive-Job -Wait -AutoRemoveJob
+
+    Reset-InvokeCommandAlias -Tag Mock1
+    Set-InvokeCommandAlias -Alias "first" -Command 'Write-Output 1' -Tag Mock1
+
+    $result = Get-InvokeCommandAliasList
+    Assert-AreEqual -Expected 0 -Presented $result["first"].CallCount
+    Assert-AreEqual -Expected 3 -Presented $result["second"].CallCount
+}
+
 function InvokeHelperTest_InvokeCommandAlias_Get_With_Tag{
 
     Set-InvokeCommandAlias -Alias "commandAlias" -Command 'echo "this is a sample command"' -Tag Module1
@@ -237,4 +262,8 @@ function InvokeHelperTest_InvokeCommandAlias_Invoke_Mock_Disabled{
     # Call a module command with just enabled mock
     $result = Invoke-MyCommand -Command "commandAlias1"
     Assert-AreEqual -Expected $text1Mock -Presented $result
+
+    $aliases = Get-InvokeCommandAliasList
+    Assert-AreEqual -Expected 2 -Presented $aliases["echo $text1"].CallCount
+    Assert-AreEqual -Expected 0 -Presented $aliases["commandAlias1"].CallCount
 }
