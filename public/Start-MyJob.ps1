@@ -19,9 +19,10 @@ function Start-MyJob{
 
         $cmd = Build-Command -Command $Command -Parameters $Parameters
 
-        $scriptBlock = New-ScriptBlock -Command $cmd
+        $scriptBlock = New-ScriptBlock -Command $cmd.Command
 
         if ($PSCmdlet.ShouldProcess("Target", "Operation")) {
+            if ($cmd.Alias) { $cmd.Alias.CallCount++ }
             $job = Start-ThreadJob -ScriptBlock $scriptBlock
         } else {
             Write-Information $scriptBlock

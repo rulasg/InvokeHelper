@@ -24,10 +24,10 @@ function Invoke-MyCommand {
 
         $cmd = Build-Command -Command $Command -Parameters $Parameters
 
-        $scriptBlock = New-ScriptBlock -Command $cmd
+        $scriptBlock = New-ScriptBlock -Command $cmd.Command
 
         if ($PSCmdlet.ShouldProcess("Target", $command)) {
-
+            if ($cmd.Alias) { $cmd.Alias.CallCount++ }
             $result = Invoke-Command -ScriptBlock $scriptBlock
 
         } else {

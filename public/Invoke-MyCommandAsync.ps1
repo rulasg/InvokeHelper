@@ -31,9 +31,10 @@ function Invoke-MyCommandAsync {
 
             $cmd = Build-Command -Command $_ -Parameters $Parameters
 
-            $scriptBlock = New-ScriptBlock -Command $cmd
+            $scriptBlock = New-ScriptBlock -Command $cmd.Command
 
             if ($PSCmdlet.ShouldProcess("Target", "Operation")) {
+                if ($cmd.Alias) { $cmd.Alias.CallCount++ }
                 $job = Start-ThreadJob -ScriptBlock $scriptBlock
             } else {
                 Write-Information $scriptBlock

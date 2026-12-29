@@ -19,6 +19,7 @@ function Set-InvokeCommandAlias{
                 Command = $Command
                 Tag = $Tag
                 Enabled = $true
+                CallCount = 0
             }
         }
     }
@@ -27,6 +28,12 @@ function Set-InvokeCommandAlias{
 <#
 .SYNOPSIS
 Get the Command list active in the module
+
+.EXAMPLE
+    (Get-InvokeCommandAliasList)["commandAlias"].CallCount
+
+    Returns the number of calls since the alias was set. A mock receives
+    the count when it replaces a command. Disabled calls and previews are excluded.
 #>
 function Get-InvokeCommandAliasList{
     [CmdletBinding()]

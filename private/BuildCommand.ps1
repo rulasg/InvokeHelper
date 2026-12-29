@@ -1,6 +1,6 @@
 function Build-Command{
     [CmdletBinding()]
-    [OutputType([string])]
+    [OutputType([PSCustomObject])]
     param(
         [Parameter(Mandatory,ValueFromPipeline,Position=0)][string]$Command,
         [Parameter()][hashtable]$Parameters
@@ -9,7 +9,7 @@ function Build-Command{
         # Check if command is an alias. If not will return the command after updating for parameters
         if(-Not (Test-InvokeCommandAlias -Alias $Command)){
             $cmd = Update-CommandWithParameter -Command $Command -Parameters $Parameters
-            return $cmd
+            return [PSCustomObject]@{ Command = $cmd; Alias = $null }
         }
 
         # Find the command for this alias
@@ -31,7 +31,7 @@ function Build-Command{
             throw ("Alias command is disabled: $alias.Alias")
          }
 
-         return $cmd
+        return [PSCustomObject]@{ Command = $cmd; Alias = $alias }
     }
 }
 
